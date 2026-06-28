@@ -5,6 +5,19 @@ const Service = require('../models/Service');
 const Organization = require('../models/Organization');
 const { protect } = require('../middleware/auth');
 const QRCode = require('qrcode');
+const os = require('os');
+
+function getLocalIpAddress() {
+    const interfaces = os.networkInterfaces();
+    for (const name of Object.keys(interfaces)) {
+        for (const iface of interfaces[name]) {
+            if (iface.family === 'IPv4' && !iface.internal) {
+                return iface.address;
+            }
+        }
+    }
+    return 'localhost';
+}
 
 /**
  * @route   GET /api/services/public/:id
@@ -155,7 +168,7 @@ router.post('/', [
         // Generate QR code - Forcing IP for mobile connectivity
         let baseUrl = process.env.FRONTEND_URL || 'http://localhost:4200';
         if (baseUrl.includes('localhost')) {
-            baseUrl = baseUrl.replace('localhost', '10.229.154.68');
+            baseUrl = baseUrl.replace('localhost', getLocalIpAddress());
         }
         const qrData = `${baseUrl}/join/${service._id}`;
         const qrCode = await QRCode.toDataURL(qrData);
@@ -420,7 +433,7 @@ router.post('/:id/qr', async (req, res) => {
         // Generate QR code - Forcing IP for mobile connectivity
         let baseUrl = process.env.FRONTEND_URL || 'http://localhost:4200';
         if (baseUrl.includes('localhost')) {
-            baseUrl = baseUrl.replace('localhost', '10.229.154.68');
+            baseUrl = baseUrl.replace('localhost', getLocalIpAddress());
         }
         const qrData = `${baseUrl}/join/${service._id}`;
         const qrCode = await QRCode.toDataURL(qrData);
